@@ -1,0 +1,292 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function hasActiveAdminRecord() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admin_users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admin_users/$(request.auth.uid)).data.isActive == true;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email in ['adilalameen1234@gmail.com', 'Adilalameen1234@gmail.com'] ||
+        (hasActiveAdminRecord() &&
+          get(/databases/$(database)/documents/admin_users/$(request.auth.uid)).data.role == 'super_admin')
+      );
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || (
+        hasActiveAdminRecord() &&
+        get(/databases/$(database)/documents/admin_users/$(request.auth.uid)).data.role in ['super_admin', 'staff']
+      );
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'qrEligible', 'displayOrder']) &&
+        data.keys().hasOnly(['id', 'name', 'qrEligible', 'displayOrder']) &&
+        data.id is string && data.id.matches('^CAT-0[1-5]$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.qrEligible is bool &&
+        data.displayOrder is int;
+    }
+
+    function isValidClassOption(data) {
+      return data.keys().hasAll(['id', 'categoryId', 'label', 'displayOrder']) &&
+        data.keys().hasOnly(['id', 'categoryId', 'label', 'displayOrder']) &&
+        isValidId(data.id) &&
+        data.categoryId is string && data.categoryId.matches('^CAT-0[1-4]$') &&
+        data.label is string && data.label.size() >= 2 && data.label.size() <= 60 &&
+        data.displayOrder is int;
+    }
+
+    function isValidUnit(data) {
+      return data.keys().hasAll(['id', 'name', 'isActive']) &&
+        data.keys().hasOnly(['id', 'name', 'isActive']) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.isActive is bool;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['registrationOpen']) &&
+        data.keys().hasOnly(['registrationOpen', 'eventDescription', 'posterUrl', 'updatedAt']) &&
+        data.registrationOpen is bool &&
+        (!('eventDescription' in data) || data.eventDescription == null || (data.eventDescription is string && data.eventDescription.size() <= 1000)) &&
+        (!('posterUrl' in data) || data.posterUrl == null || (data.posterUrl is string && data.posterUrl.size() <= 500));
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+          'id', 'registrationCode', 'fullName', 'categoryId', 'unitId',
+          'classOptionId', 'degreeCourse', 'institutionName', 'phoneNumber',
+          'qrToken', 'idempotencyKey', 'registrationSource', 'createdBy',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'registrationCode', 'fullName', 'categoryId', 'unitId',
+          'classOptionId', 'degreeCourse', 'institutionName', 'phoneNumber',
+          'qrToken', 'idempotencyKey', 'registrationSource', 'createdBy',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.registrationCode is string && data.registrationCode.size() >= 6 && data.registrationCode.size() <= 32 &&
+        data.registrationCode.matches('^SSF-[A-Z0-9\\-]+$') &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.categoryId in ['CAT-01', 'CAT-02', 'CAT-03', 'CAT-04', 'CAT-05'] &&
+        isValidId(data.unitId) &&
+        (
+          (data.categoryId in ['CAT-01', 'CAT-02', 'CAT-03', 'CAT-04'] &&
+            data.classOptionId is string && data.classOptionId.size() >= 1 && data.classOptionId.size() <= 64 &&
+            data.degreeCourse == null) ||
+          (data.categoryId == 'CAT-05' &&
+            data.classOptionId == null &&
+            data.degreeCourse is string && data.degreeCourse.size() >= 2 && data.degreeCourse.size() <= 150)
+        ) &&
+        data.institutionName is string && data.institutionName.size() >= 2 && data.institutionName.size() <= 160 &&
+        data.phoneNumber is string && data.phoneNumber.size() >= 10 && data.phoneNumber.size() <= 16 &&
+        data.phoneNumber.matches('^\\+?91?[6-9][0-9]{9}$') &&
+        (
+          (data.categoryId in ['CAT-04', 'CAT-05'] &&
+            data.qrToken is string && data.qrToken.size() >= 16 && data.qrToken.size() <= 128) ||
+          (data.categoryId in ['CAT-01', 'CAT-02', 'CAT-03'] && data.qrToken == null)
+        ) &&
+        isValidId(data.idempotencyKey) &&
+        data.registrationSource in ['online', 'walk_in'] &&
+        (data.createdBy == null || isValidId(data.createdBy)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll([
+          'registrationId', 'status', 'method', 'phoneAvailable',
+          'fallbackReason', 'checkedInAt', 'checkedInBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'registrationId', 'status', 'method', 'phoneAvailable',
+          'fallbackReason', 'checkedInAt', 'checkedInBy', 'updatedAt'
+        ]) &&
+        isValidId(data.registrationId) &&
+        data.status in ['present', 'reversed'] &&
+        data.method in ['qr', 'manual'] &&
+        (data.phoneAvailable == null || data.phoneAvailable is bool) &&
+        (data.fallbackReason == null || (data.fallbackReason is string && data.fallbackReason.size() <= 200)) &&
+        data.checkedInAt is timestamp &&
+        isValidId(data.checkedInBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll([
+          'userId', 'username', 'role', 'isActive', 'mustChangePassword', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'username', 'displayName', 'email', 'role', 'isActive',
+          'mustChangePassword', 'createdBy', 'createdAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.username is string && data.username.size() >= 3 && data.username.size() <= 64 &&
+        data.username.matches('^[a-z0-9._\\-]+$') &&
+        (!('displayName' in data) || data.displayName == null || (data.displayName is string && data.displayName.size() <= 80)) &&
+        (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 160)) &&
+        data.role in ['super_admin', 'staff'] &&
+        data.isActive is bool &&
+        data.mustChangePassword is bool &&
+        (!('createdBy' in data) || data.createdBy == null || isValidId(data.createdBy)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorId', 'action', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'actorId', 'registrationId', 'action', 'targetUserId', 'details', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.actorId) &&
+        (!('registrationId' in data) || data.registrationId == null || isValidId(data.registrationId)) &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 64 &&
+        (!('targetUserId' in data) || data.targetUserId == null || isValidId(data.targetUserId)) &&
+        (!('details' in data) || data.details is map) &&
+        data.createdAt is timestamp;
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create, update: if isValidId(categoryId) && isValidCategory(incoming()) && isAdmin();
+      allow delete: if false;
+    }
+
+    match /class_options/{classOptionId} {
+      allow get: if isValidId(classOptionId);
+      allow list: if true;
+      allow create, update: if isValidId(classOptionId) && isValidClassOption(incoming()) && isAdmin();
+      allow delete: if false;
+    }
+
+    match /units/{unitId} {
+      allow get: if isValidId(unitId);
+      allow list: if true;
+      allow create, update: if isValidId(unitId) && isValidUnit(incoming()) && isAdmin();
+      allow delete: if false;
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create, update: if isValidId(settingId) && isValidSettings(incoming()) && isAdmin();
+      allow delete: if false;
+    }
+
+    match /registrations/{registrationId} {
+      allow get: if isValidId(registrationId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(registrationId) &&
+        isValidRegistration(incoming()) &&
+        incoming().id == registrationId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/units/$(incoming().unitId)) &&
+        (
+          (incoming().registrationSource == 'online' && incoming().createdBy == null) ||
+          (incoming().registrationSource == 'walk_in' && incoming().createdBy == request.auth.uid && isAdmin())
+        );
+      allow update: if isValidId(registrationId) &&
+        isAdmin() &&
+        isValidRegistration(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().registrationSource == existing().registrationSource &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'categoryId', 'unitId', 'classOptionId',
+          'degreeCourse', 'institutionName', 'phoneNumber', 'qrToken', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /attendance/{registrationId} {
+      allow get: if isValidId(registrationId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(registrationId) &&
+        isAdmin() &&
+        isValidAttendance(incoming()) &&
+        incoming().registrationId == registrationId &&
+        incoming().checkedInBy == request.auth.uid &&
+        incoming().checkedInAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/registrations/$(registrationId));
+      allow update: if isValidId(registrationId) &&
+        isAdmin() &&
+        isValidAttendance(incoming()) &&
+        incoming().registrationId == existing().registrationId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'method', 'phoneAvailable', 'fallbackReason',
+          'checkedInAt', 'checkedInBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /admin_users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (request.auth.uid == userId || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(userId) &&
+        isSuperAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().userId == userId &&
+        incoming().role == 'staff' &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(userId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (isSuperAdmin() && incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'isActive', 'mustChangePassword'])) ||
+          (isSignedIn() && request.auth.uid == userId &&
+            incoming().role == existing().role &&
+            incoming().isActive == existing().isActive &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'mustChangePassword']))
+        );
+      allow delete: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) &&
+        isAdmin() &&
+        isValidAuditLog(incoming()) &&
+        incoming().id == logId &&
+        incoming().actorId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

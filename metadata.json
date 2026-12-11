@@ -1,0 +1,6 @@
+{
+  "name": "SSF Mannancherry Student Conference",
+  "description": "Registration, QR pass generation, desk attendance tracking, and live analytics platform for the SSF Mannancherry Student Conference (വിദ്യാർത്ഥി സമ്മേളനം).",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
