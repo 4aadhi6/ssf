@@ -12,6 +12,7 @@ import { AdminStaffPage } from './pages/AdminStaffPage';
 import { AdminWalkInPage } from './pages/AdminWalkInPage';
 import { LandingPage } from './pages/LandingPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { IntroSplash } from './components/IntroSplash';
 
 function AppRoutes() {
   const { pathname } = useLocationPath();
@@ -153,6 +154,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <ErrorBoundary>
+      <IntroSplash />
       <AppRoutes />
     </ErrorBoundary>
   );

@@ -69,6 +69,18 @@ export function PublicFooter() {
           <span>© 2026 {EVENT_INFO.organizer} · {EVENT_INFO.officialTitleMl}</span>
           <span>20 Units · {EVENT_INFO.venue}</span>
         </div>
+
+        <div className="mt-3 pt-3 border-t border-slate-100/80 text-center text-[10px] text-slate-400">
+          Developed and maintained by{' '}
+          <a
+            href="https://www.instagram.com/_4aadhi_6?jplx=MW10Y2t0OWNjajIzMw=="
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-slate-500 hover:text-emerald-700 underline decoration-slate-300 underline-offset-2 transition-colors"
+          >
+            ADITHYAN R (_4AADHI_6)
+          </a>
+        </div>
       </div>
     </footer>
   );
