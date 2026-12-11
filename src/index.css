@@ -101,39 +101,39 @@
 }
 
 .animate-ssf-logo-enter {
-  animation: ssf-logo-enter 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ssf-logo-enter 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-ssf-stroke-up {
-  animation: ssf-stroke-up 450ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+  animation: ssf-stroke-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 
 .animate-ssf-stroke-left-1 {
-  animation: ssf-stroke-left 400ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+  animation: ssf-stroke-left 520ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
 }
 
 .animate-ssf-stroke-left-2 {
-  animation: ssf-stroke-left 400ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+  animation: ssf-stroke-left 520ms cubic-bezier(0.22, 1, 0.36, 1) 440ms both;
 }
 
 .animate-ssf-stroke-left-3 {
-  animation: ssf-stroke-left 400ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
+  animation: ssf-stroke-left 520ms cubic-bezier(0.22, 1, 0.36, 1) 560ms both;
 }
 
 .animate-ssf-ring-pulse {
-  animation: ssf-ring-pulse 1800ms ease-in-out infinite;
+  animation: ssf-ring-pulse 2200ms ease-in-out infinite;
 }
 
 .animate-ssf-loader-bar {
-  animation: ssf-loader-bar 1850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ssf-loader-bar 3200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-ssf-cinematic-slide-up {
-  animation: ssf-cinematic-slide-up 650ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+  animation: ssf-cinematic-slide-up 800ms cubic-bezier(0.22, 1, 0.36, 1) 550ms both;
 }
 
 .animate-ssf-title-sweep {
-  animation: ssf-title-sweep 750ms cubic-bezier(0.16, 1, 0.3, 1) 460ms both;
+  animation: ssf-title-sweep 1000ms cubic-bezier(0.16, 1, 0.3, 1) 750ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {

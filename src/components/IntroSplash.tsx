@@ -26,8 +26,8 @@ export function IntroSplash() {
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    const fadeDelay = prefersReduced ? 150 : 2050;
-    const unmountDelay = prefersReduced ? 220 : 2500;
+    const fadeDelay = prefersReduced ? 200 : 3600;
+    const unmountDelay = prefersReduced ? 300 : 4250;
 
     const fadeTimer = window.setTimeout(() => {
       setPhase('exiting');
@@ -51,7 +51,7 @@ export function IntroSplash() {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center px-6 select-none transition-opacity duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center px-6 select-none transition-opacity duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         phase === 'exiting' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       aria-label="Loading SSF Mannancherry Student Conference"
